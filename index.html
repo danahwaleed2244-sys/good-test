@@ -236,6 +236,7 @@ h1,h2,h3{font-family:'Tajawal',Tahoma,sans-serif;margin:0;font-weight:700}
 }
 .cert-note{text-align:center;margin:12px auto 0;max-width:520px;background:var(--gold-soft);color:var(--gold-deep);border-radius:16px;padding:12px 16px;font-weight:600;line-height:1.7}
 @media print{body.teacher-cert *{visibility:hidden!important}}
+.allgood{background:var(--ok-soft);border-radius:18px;padding:14px 16px;color:var(--ok)}
 </style>
 
 </head>
@@ -656,7 +657,7 @@ function dash(){
       ${SPOTS.map((s,i)=>{const c=counts[i],t=c.reduce((a,b)=>a+b,0);
         return `<div class="spot"><div class="sh"><span>${s.name}</span><span class="muted">الصحيح: ${OPTIONS[s.answer]}${t?' · '+pct(c[s.answer]/t*100):''}</span></div>
         <div class="dist">${t?c.map((n,k)=>n?`<span style="width:${n/t*100}%;background:${COLORS[k]}" title="${OPTIONS[k]}: ${n}">${ar(n)}</span>`:'').join(''):''}</div></div>`;}).join('')}
-      <div class="${worst<0?'':'puzzle'}" style="margin-top:8px">${worst<0?'<p class="muted">ستظهر هنا أصعب نقطة بعد وصول الإجابات.</p>':`<h3>الموضع الذي حيّر الجميع</h3><b>${SPOTS[worst].name}</b><p style="margin:4px 0 0">أصابت فيه ${pct(wp*100)} فقط. الإجابة: ${OPTIONS[SPOTS[worst].answer]}. ${SPOTS[worst].why}</p>`}</div>
+      <div class="${worst<0?'':(wp>=1?'allgood':'puzzle')}" style="margin-top:8px">${worst<0?'<p class="muted">ستظهر هنا أصعب نقطة بعد وصول الإجابات.</p>':(wp>=1?'<h3>أحسنتن جميعًا 🌷</h3><p style="margin:4px 0 0">كل الفقرات شُخّصت بدقة كاملة، فلا يوجد موضع حيّر أحدًا في هذا التشخيص.</p>':`<h3>الموضع الذي حيّر الجميع</h3><b>${SPOTS[worst].name}</b><p style="margin:4px 0 0">أصابت فيه ${pct(wp*100)} فقط من المعلمات. الإجابة: ${OPTIONS[SPOTS[worst].answer]}. ${SPOTS[worst].why}</p>`)}</div>
     </div>
   </div>
   <p style="text-align:center;margin-top:22px"><button class="${S.armClr?'btn':'link'}" id="clr" type="button" ${S.armClr?'style="background:var(--bad)"':''}>${S.armClr?'اضغطي مرة ثانية لتأكيد المسح':'مسح نتائج الورشة والبدء من جديد'}</button></p>
