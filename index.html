@@ -389,7 +389,9 @@ function attendees(all){
   let resetAt=LS.get('resetAt','');
   all.forEach(x=>{if(x&&x.type==='reset'&&x.date>resetAt)resetAt=x.date;});
   const by={};
-  all.forEach(x=>{if(!x||x.type!=='att'||!x.name)return;if(resetAt&&!(x.date>resetAt))return;const k=norm(x.name);if(!by[k]||x.date<by[k].date)by[k]=x;});
+  const hidden=new Set(LS.get('hidden',[]));
+  all.forEach(x=>{if(x&&x.type==='deleted')hidden.add(x.id);});
+  all.forEach(x=>{if(!x||!x.name||(x.type!=='att'&&x.type!=='res'))return;if(hidden.has(x.id))return;if(resetAt&&!(x.date>resetAt))return;const k=norm(x.name);if(!by[k]||x.date<by[k].date)by[k]={name:x.name,date:x.date};});
   return Object.values(by).sort((a,b)=>a.date<b.date?-1:1);
 }
 const timeOf=d=>{try{return new Date(d).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}};
