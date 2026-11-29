@@ -234,6 +234,8 @@ h1,h2,h3{font-family:'Tajawal',Tahoma,sans-serif;margin:0;font-weight:700}
   body.att-print .acert{width:297mm;height:210mm;max-width:none;box-shadow:none;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.att-print .acert:last-child{page-break-after:auto;break-after:auto}
 }
+.cert-note{text-align:center;margin:12px auto 0;max-width:520px;background:var(--gold-soft);color:var(--gold-deep);border-radius:16px;padding:12px 16px;font-weight:600;line-height:1.7}
+@media print{body.teacher-cert *{visibility:hidden!important}}
 </style>
 
 </head>
@@ -348,7 +350,7 @@ function localPre(){return S.ids.pre&&isDone(S.picks.pre)?score(S.picks.pre):nul
 
 /* ---------- الواجهات ---------- */
 const app=$('app');
-function render(){document.body.classList.toggle('att-print',S.view==='attcerts');({home,quiz,thanks,cert,login,dash,attend,attcerts})[S.view]();}
+function render(){document.body.classList.toggle('att-print',S.view==='attcerts');document.body.classList.toggle('teacher-cert',S.view==='cert'&&S.from==='quiz');({home,quiz,thanks,cert,login,dash,attend,attcerts})[S.view]();}
 
 /* ---------- شهادات الحضور ---------- */
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString('ar-SA',{year:'numeric',month:'long',day:'numeric'});}catch(e){return String(d).slice(0,10);}};
@@ -554,10 +556,10 @@ function certHTML(rec,pre){
 }
 function cert(){
   app.innerHTML=`<div class="wrap">${certHTML(S.certRec,S.certPre)}
-  <div class="cert-actions"><button class="btn" id="pr" type="button">حفظ الشهادة أو طباعتها</button>
+  <div class="cert-actions">${S.from==='dash'?'<button class="btn" id="pr" type="button">حفظ الشهادة أو طباعتها</button>':''}
   ${S.from==='dash'?'<button class="btn ghost" id="bk" type="button">العودة إلى اللوحة</button>':'<button class="btn ghost" id="rv" type="button">مراجعة إجاباتي</button>'}</div>
-  ${S.from==='quiz'?`<p class="muted" style="text-align:center;margin-top:14px">${remote()?'وصلت نتيجتك إلى لوحة منفذة الورشة.':'وضع التجربة: النتيجة محفوظة على هذا الجهاز فقط.'}</p>`:''}</div>`;
-  $('pr').onclick=()=>{try{window.print();}catch(e){}};
+  ${S.from==='quiz'?`<p class="muted" style="text-align:center;margin-top:14px">${remote()?'وصلت نتيجتك إلى لوحة منفذة الورشة.':'وضع التجربة: النتيجة محفوظة على هذا الجهاز فقط.'}</p><p class="cert-note">هذه بطاقة لنتيجتك للاطلاع فقط 🌷<br>شهادة الحضور المعتمدة تصلكِ بعد توقيع مديرة المدرسة وختمها.</p>`:''}</div>`;
+  if($('pr'))$('pr').onclick=()=>{try{window.print();}catch(e){}};
   if($('bk'))$('bk').onclick=()=>{S.view='dash';render();};
   if($('rv'))$('rv').onclick=()=>{S.view='quiz';render();};
 }
