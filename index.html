@@ -341,12 +341,13 @@ function statIcon(k){
 /* ---------- الحالة ---------- */
 function loadPicks(ph){const p=LS.get('picks_'+ph,null);return Array.isArray(p)&&p.length===N?p:Array(N).fill(null);}
 const S={view:'home',name:LS.get('name',''),phase:'pre',ids:{pre:LS.get('id_pre',''),post:LS.get('id_post','')},
-  picks:{pre:loadPicks('pre'),post:loadPicks('post')},cur:-1,code:'',err:'',records:[],certRec:null,certPre:null,from:'quiz',
+  picks:{pre:loadPicks('pre'),post:loadPicks('post'),demo:Array(N).fill(null)},demo:false,cur:-1,code:'',err:'',records:[],certRec:null,certPre:null,from:'quiz',
   dphase:'post',armDel:'',armClr:false,armT:null};
 const P=()=>S.picks[S.phase];
 function record(done){const p=P();return {id:S.ids[S.phase],type:'res',phase:S.phase,name:S.name,picks:p,score:score(p),answered:p.filter(x=>x!==null).length,done:!!done,date:new Date().toISOString()};}
 let sendT=null;
 function sync(done){
+  if(S.demo)return;
   LS.set('picks_'+S.phase,P());
   const rec=record(done);localSave(rec);clearTimeout(sendT);
   if(done)post({action:'save',record:rec});else sendT=setTimeout(()=>post({action:'save',record:rec}),1200);
@@ -487,18 +488,19 @@ function start(ph){
 
 function quiz(){
   const pre=S.phase==='pre',p=P(),answered=p.filter(x=>x!==null).length;
-  app.innerHTML=`<header class="top"><div class="top-in"><h2>${penIcon()}${esc(S.name)}</h2><span class="phase ${pre?'':'post'}">${pre?'التشخيص الأول':'التشخيص الثاني'}</span><span class="muted">${ar(answered)} من ${ar(N)}</span></div><div class="bar"><i style="width:${answered/N*100}%"></i></div></header>
+  app.innerHTML=`<header class="top"><div class="top-in"><h2>${penIcon()}${esc(S.name)}</h2><span class="phase ${pre?'':'post'}">${pre?'التشخيص الأول':(S.demo?'عرض للنقاش · لا يُحفظ':'التشخيص الثاني')}</span><span class="muted">${ar(answered)} من ${ar(N)}</span>${S.demo?'<button class="btn ghost" id="demoBack" type="button" style="flex:none;padding:8px 14px">العودة إلى اللوحة</button>':''}</div><div class="bar"><i style="width:${answered/N*100}%"></i></div></header>
   <div class="wrap"><p class="muted" style="margin:8px 4px 0">${pre?'اختاري لكل فقرة الخلل الذي ترينه في بنائها. لن يظهر التصحيح الآن، بل في التشخيص الثاني.':'اضغطي على كل دائرة واختاري الخلل في بنائها، وسيظهر التصحيح مباشرة.'}</p>
   <div class="desk">${pencilArt()}<article class="paper" aria-label="ورقة الاختبار">${clipArt()}<div class="phead"><span>ورقة الفحص · ${pre?'التشخيص الأول':'التشخيص الثاني'}</span><span>ستة مواضع</span></div>${SPOTS.map((s,i)=>{
     const v=p[i];let cls='',tag='';
     if(v!==null){if(pre){cls='picked';tag=`<span class="tag pick">${OPTIONS[v]}</span>`;}else{const ok=v===s.answer;cls=ok?'ok':'bad';tag=`<span class="tag ${ok?'ok':'bad'}">${OPTIONS[s.answer]}</span>`;}}
     return `<div class="block"><button type="button" class="mark ${cls}" data-i="${i}" aria-label="افحصي ${s.name}">${ar(i+1)}</button><div class="txt">${s.html}${tag}</div></div>`;
   }).join('')}</article></div>
-  ${answered===N?`<div style="text-align:center;margin-top:22px"><button class="btn gold" id="fin" type="button">${pre?'إرسال إجاباتي':'استلمي شهادتك'}</button></div>`:''}
+  ${answered===N&&!S.demo?`<div style="text-align:center;margin-top:22px"><button class="btn gold" id="fin" type="button">${pre?'إرسال إجاباتي':'استلمي شهادتك'}</button></div>`:''}
   </div>
   <div class="sheet" id="sheet" role="dialog" aria-labelledby="st"><div class="sheet-in"><h3 id="st"></h3><p class="muted" style="margin:2px 0 0">ما الخلل في بناء هذه الفقرة؟</p><div class="choices" id="ch"></div><div id="fb"></div><div class="row"><button class="btn" id="nx" type="button" hidden>الموضع التالي</button><button class="btn ghost" id="cl" type="button" style="flex:none">إغلاق</button></div></div></div>`;
   document.querySelectorAll('.mark').forEach(m=>m.onclick=()=>openSpot(+m.dataset.i));
   $('cl').onclick=()=>$('sheet').classList.remove('open');
+  if($('demoBack'))$('demoBack').onclick=()=>{S.demo=false;S.phase='post';S.name=S.prevName||LS.get('name','');S.view='dash';render();window.scrollTo(0,0);};
   $('nx').onclick=()=>{const j=nextOpen(S.cur);if(j<0)$('sheet').classList.remove('open');else openSpot(j);};
   if($('fin'))$('fin').onclick=()=>{
     sync(true);
@@ -619,7 +621,7 @@ function dash(){
   let worst=-1,wp=2;counts.forEach((c,i)=>{const t=c.reduce((a,b)=>a+b,0);if(t){const q=c[SPOTS[i].answer]/t;if(q<wp){wp=q;worst=i;}}});
 
   app.innerHTML=`<div class="wrap wide">
-  <div class="dhead"><h1>${penIcon()}لوحة منفذة الورشة</h1><span class="live"><i></i>تتحدث تلقائيًا</span><button class="btn ghost" id="out" type="button">خروج</button></div>
+  <div class="dhead"><h1>${penIcon()}لوحة منفذة الورشة</h1><span class="live"><i></i>تتحدث تلقائيًا</span><button class="btn" id="demo" type="button">عرض التشخيص للنقاش</button><button class="btn ghost" id="out" type="button">خروج</button></div>
   <div class="stats">
     <div class="stat">${statIcon('now')}<div><b>${ar(preD.length)}</b>أنهت التشخيص الأول</div></div>
     <div class="stat">${statIcon('done')}<div><b>${ar(postD.length)}</b>أنهت التشخيص الثاني</div></div>
@@ -671,6 +673,7 @@ function dash(){
     S.certRec=p.post;S.certPre=p.preDone?p.preSc:null;S.from='dash';S.view='cert';render();window.scrollTo(0,0);});
   if($('mkcerts'))$('mkcerts').onclick=()=>{S.view='attcerts';render();window.scrollTo(0,0);};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.dphase=b.dataset.ph;dash();});
+  if($('demo'))$('demo').onclick=()=>{S.prevName=S.name;S.demo=true;S.phase='demo';S.picks.demo=Array(N).fill(null);S.name='عرض للنقاش';S.view='quiz';render();window.scrollTo(0,0);};
   $('out').onclick=()=>{S.code='';clearHash();S.view='home';render();};
   document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{
     const p=people().find(x=>x.key===b.dataset.k);if(!p)return;
