@@ -77,6 +77,10 @@ h1,h2,h3{font-family:'Tajawal',Tahoma,sans-serif;margin:0;font-weight:700}
 .choice.wrong{opacity:1;border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 .fb{margin-top:14px;padding:12px 16px;border-radius:16px;background:var(--sage-soft);border-right:4px solid var(--sage)}
 .fb strong{display:block;font-family:'Tajawal',Tahoma,sans-serif}
+.trait{margin-top:10px;padding:10px 14px;border-radius:12px;background:#476A60;color:#FFFEFA;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.trait span{font-size:.85rem;color:#E3EEE7;width:100%}
+.trait b{font-family:'Tajawal',Tahoma,sans-serif;font-size:1.35rem}
+.trait small{font-size:.92rem;color:#E3EEE7}
 .row{display:flex;gap:10px;margin-top:14px}
 .row .btn{flex:1}
 .cert{position:relative;background-color:#FFFCF5;color:#1E2B33;border-radius:6px;box-shadow:var(--shadow);padding:16px;margin-top:22px;background-image:radial-gradient(circle at 50% 0%,rgba(184,149,90,.12),transparent 60%)}
@@ -259,12 +263,12 @@ const TRIP = "ورشة الاختبار الجيد";
 const OPTIONS = ['صياغة منفية مربكة','كلمة مطلقة تلمّح للإجابة','مطلوب غير محدد','بديل يكشف الإجابة','مستوى لا يطابق التسمية','بيانات وتعليمات ناقصة'];
 const COLORS  = ['#3E6F86','#6F8F7F','#A8854A','#A0563F','#7A6E9A','#5E6E76'];
 const SPOTS = [
-  {name:'الفقرة ١', html:'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><p style="font-family:\'Tajawal\',Tahoma,sans-serif;font-size:1.4rem;font-weight:700">اختبار العلوم</p><p>الاسم: ............</p></div>', answer:5, why:'العنوان بلا صف ولا زمن ولا درجات ولا تعليمات، فتبدأ الطالبة الاختبار وهي لا تعرف المطلوب.'},
-  {name:'الفقرة ٢', html:'<p>اكتبي كل ما تعرفينه عن النبات</p>', answer:2, why:'«كل ما تعرفينه» لا حدود له، فلا تعرف الطالبة كم تكتب، ولا تعرف المعلمة كيف تصحّح. حدّدي المطلوب: «اذكري ثلاثة من أجزاء النبات».'},
-  {name:'الفقرة ٣', html:'<p>أيٌّ مما يلي ليس من الأجزاء غير الضرورية للنبات؟</p><p class="opts">(أ) الجذر (ب) الساق (ج) الورقة (د) جميع ما سبق</p>', answer:0, why:'«ليس» مع «غير» نفي مزدوج يربك الطالبة، فتخطئ لأنها لم تفهم الجملة لا لأنها لا تعرف. اكتبي السؤال بصيغة مثبتة.'},
-  {name:'الفقرة ٤', html:'<p>يمتص النبات الماء من التربة بواسطة:</p><p class="opts">(أ) الساق (ب) الجذور التي تنتشر في التربة وتمتص منها الماء والأملاح (ج) الزهرة (د) الثمرة</p>', answer:3, why:'الإجابة الصحيحة أطول البدائل وأكثرها تفصيلًا، فتختارها الطالبة من شكلها. اجعلي البدائل متقاربة في الطول.'},
-  {name:'الفقرة ٥', html:'<p>صح أم خطأ: لا تحتاج النباتات أبدًا إلى الضوء (&nbsp;&nbsp;&nbsp;)</p>', answer:1, why:'كلمة «أبدًا» تنبّه الطالبة أن العبارة خطأ غالبًا، فتصيب دون أن تعرف. احذفي الكلمات المطلقة.'},
-  {name:'الفقرة ٦', html:'<p><b>(سؤال تفكير عليا)</b> ما لون أوراق معظم النباتات؟</p>', answer:4, why:'سمّيناه «تفكير عليا» وهو تذكّر بسيط. سؤال التفكير يطلب تفسيرًا أو مقارنة أو توقّعًا، مثل: «ماذا يحدث للنبات لو...؟ ولماذا؟».'}
+  {name:'الفقرة ١', html:'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><p style="font-family:\'Tajawal\',Tahoma,sans-serif;font-size:1.4rem;font-weight:700">اختبار العلوم</p><p>الاسم: ............</p></div>', answer:5, trait:'حسن الإخراج', traitWhy:'الورقة الواضحة فيها زمن ودرجات وتعليمات.', why:'العنوان بلا صف ولا زمن ولا درجات ولا تعليمات، فتبدأ الطالبة الاختبار وهي لا تعرف المطلوب.'},
+  {name:'الفقرة ٢', html:'<p>اكتبي كل ما تعرفينه عن النبات</p>', answer:2, trait:'الموضوعية', traitWhy:'الدرجة يجب ألا تتغير بتغيّر المصححة.', why:'«كل ما تعرفينه» لا حدود له، فلا تعرف الطالبة كم تكتب، ولا تعرف المعلمة كيف تصحّح. حدّدي المطلوب: «اذكري ثلاثة من أجزاء النبات».'},
+  {name:'الفقرة ٣', html:'<p>أيٌّ مما يلي ليس من الأجزاء غير الضرورية للنبات؟</p><p class="opts">(أ) الجذر (ب) الساق (ج) الورقة (د) جميع ما سبق</p>', answer:0, trait:'الصدق', traitWhy:'السؤال يقيس الفهم، لا القدرة على فكّ الصياغة.', why:'«ليس» مع «غير» نفي مزدوج يربك الطالبة، فتخطئ لأنها لم تفهم الجملة لا لأنها لا تعرف. اكتبي السؤال بصيغة مثبتة.'},
+  {name:'الفقرة ٤', html:'<p>يمتص النبات الماء من التربة بواسطة:</p><p class="opts">(أ) الساق (ب) الجذور التي تنتشر في التربة وتمتص منها الماء والأملاح (ج) الزهرة (د) الثمرة</p>', answer:3, trait:'التمييز', traitWhy:'السؤال يفرّق بين من تعرف ومن لا تعرف.', why:'الإجابة الصحيحة أطول البدائل وأكثرها تفصيلًا، فتختارها الطالبة من شكلها. اجعلي البدائل متقاربة في الطول.'},
+  {name:'الفقرة ٥', html:'<p>صح أم خطأ: لا تحتاج النباتات أبدًا إلى الضوء (&nbsp;&nbsp;&nbsp;)</p>', answer:1, trait:'الثبات', traitWhy:'النتيجة لا يصنعها التلميح والتخمين.', why:'كلمة «أبدًا» تنبّه الطالبة أن العبارة خطأ غالبًا، فتصيب دون أن تعرف. احذفي الكلمات المطلقة.'},
+  {name:'الفقرة ٦', html:'<p><b>(سؤال تفكير عليا)</b> ما لون أوراق معظم النباتات؟</p>', answer:4, trait:'الشمول', traitWhy:'الاختبار يغطي الدروس ومستويات التفكير.', why:'سمّيناه «تفكير عليا» وهو تذكّر بسيط. سؤال التفكير يطلب تفسيرًا أو مقارنة أو توقّعًا، مثل: «ماذا يحدث للنبات لو...؟ ولماذا؟».'}
 ];
 const N = SPOTS.length;
 
@@ -515,7 +519,7 @@ function openSpot(i){
   $('ch').innerHTML=OPTIONS.map((o,k)=>{
     let c='';if(v!==null){c=pre?(k===v?'chosen':''):(k===s.answer?'right':(k===v?'wrong':''));}
     return `<button type="button" class="choice ${c}" data-k="${k}" ${(!pre&&v!==null)?'disabled':''}>${o}</button>`;}).join('');
-  $('fb').innerHTML=(!pre&&v!==null)?`<div class="fb"><strong>${v===s.answer?'إجابة صحيحة':'الإجابة: '+OPTIONS[s.answer]}</strong>${s.why}</div>`:'';
+  $('fb').innerHTML=(!pre&&v!==null)?`<div class="fb"><strong>${v===s.answer?'إجابة صحيحة':'الإجابة: '+OPTIONS[s.answer]}</strong>${s.why}<div class="trait"><span>الخاصية التي تأثرت</span><b>${s.trait}</b><small>${s.traitWhy}</small></div></div>`:'';
   $('nx').hidden=!(v!==null&&nextOpen(i)>=0);
   document.querySelectorAll('.choice').forEach(c=>c.onclick=()=>pick(+c.dataset.k));
   $('sheet').classList.add('open');
